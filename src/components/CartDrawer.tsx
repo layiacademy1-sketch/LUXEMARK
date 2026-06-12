@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Trash2, Plus, Minus, CreditCard, Sparkles, AlertCircle } from 'lucide-react';
-import { CartItem } from '../types';
+import { CartItem, getProductUnitPrice } from '../types';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -28,7 +28,7 @@ export default function CartDrawer({
 
   // Calculate base values
   const cartSubtotal = cartItems.reduce(
-    (acc, curr) => acc + curr.product.price * curr.quantity,
+    (acc, curr) => acc + getProductUnitPrice(curr.product, curr.quantity) * curr.quantity,
     0
   );
 
@@ -197,9 +197,16 @@ export default function CartDrawer({
                         </div>
 
                         {/* Price computation */}
-                        <span className="text-sm font-black text-white tracking-wide">
-                          {(item.product.price * item.quantity).toFixed(2)}€
-                        </span>
+                        <div className="text-right">
+                          <span className="text-sm font-black text-white tracking-wide block">
+                            {(getProductUnitPrice(item.product, item.quantity) * item.quantity).toFixed(2)}€
+                          </span>
+                          {item.product.bulkPricing && getProductUnitPrice(item.product, item.quantity) < item.product.price && (
+                            <span className="text-[10px] text-[#eebe55] font-mono block">
+                              ({getProductUnitPrice(item.product, item.quantity)}€ / unité)
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                     </div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, ArrowRight, ArrowLeft, Check, Sparkles, ShieldCheck, Mail, MapPin } from 'lucide-react';
-import { CartItem } from '../types';
+import { CartItem, getProductUnitPrice } from '../types';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -37,7 +37,7 @@ export default function CheckoutModal({
   const [orderId, setOrderId] = useState('');
 
   // Computation
-  const subtotal = cartItems.reduce((acc, curr) => acc + curr.product.price * curr.quantity, 0);
+  const subtotal = cartItems.reduce((acc, curr) => acc + getProductUnitPrice(curr.product, curr.quantity) * curr.quantity, 0);
   const shipping = subtotal >= 150 ? 0 : 15;
   const grandTotal = subtotal + shipping;
 
@@ -508,7 +508,7 @@ export default function CheckoutModal({
                         <p className="font-bold text-white truncate">{item.product.name}</p>
                         <p className="text-[10px] text-zinc-500 font-mono mt-0.5">Taille: {item.selectedSize} • Qté: {item.quantity}</p>
                       </div>
-                      <span className="font-mono text-zinc-300">{(item.product.price * item.quantity).toFixed(2)}€</span>
+                      <span className="font-mono text-zinc-300">{(getProductUnitPrice(item.product, item.quantity) * item.quantity).toFixed(2)}€</span>
                     </div>
                   ))}
                 </div>

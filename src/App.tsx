@@ -66,7 +66,7 @@ export default function App() {
   };
 
   // Add Item to Cart (UX Fallbacks on default size/color)
-  const handleAddToCart = (product: Product, size?: string, color?: string) => {
+  const handleAddToCart = (product: Product, size?: string, color?: string, qtyToAdd: number = 1) => {
     const finalSize = size || product.sizes[0] || 'Taille Unique';
     const finalColor = color || product.colors[0]?.name || 'Couleur Signature';
 
@@ -81,12 +81,12 @@ export default function App() {
 
       if (existingIdx > -1) {
         const copy = [...prevItems];
-        copy[existingIdx].quantity += 1;
+        copy[existingIdx].quantity += qtyToAdd;
         triggerToast(`Quantité mise à jour : ${product.name} (${finalSize}) x${copy[existingIdx].quantity} au panier !`);
         return copy;
       } else {
-        triggerToast(`Ajouté au panier : ${product.name} (${finalSize}, ${finalColor}) !`);
-        return [...prevItems, { product, quantity: 1, selectedSize: finalSize, selectedColor: finalColor }];
+        triggerToast(`Ajouté au panier : ${product.name} (${finalSize}, ${finalColor}) x${qtyToAdd} !`);
+        return [...prevItems, { product, quantity: qtyToAdd, selectedSize: finalSize, selectedColor: finalColor }];
       }
     });
   };

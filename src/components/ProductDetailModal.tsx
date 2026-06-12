@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { X, Star, Heart, ShoppingBag, Check, Truck, Shield, MessageSquare, Plus } from 'lucide-react';
-import { Product, Review } from '../types';
+import { Product, Review, getProductUnitPrice } from '../types';
 
 interface ProductDetailModalProps {
   product: Product | null;
   onClose: () => void;
-  onAddToCart: (p: Product, size: string, color: string) => void;
+  onAddToCart: (p: Product, size: string, color: string, qty: number) => void;
   isFavorite: boolean;
   onToggleFavorite: (p: Product) => void;
 }
@@ -23,6 +23,7 @@ export default function ProductDetailModal({
   const [selectedSize, setSelectedSize] = useState(product.sizes[0] || '');
   const [selectedColor, setSelectedColor] = useState(product.colors[0]?.name || '');
   const [activeTab, setActiveTab] = useState<'details' | 'reviews'>('details');
+  const [selectedQty, setSelectedQty] = useState(1);
 
   // Review states
   const [reviewsList, setReviewsList] = useState<Review[]>(product.reviews);
@@ -142,7 +143,7 @@ export default function ProductDetailModal({
 
             {/* Config & Purchase Section */}
             <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto max-h-[90vh] lg:max-h-[85vh]">
-              <div className="space-y-8 my-auto">
+              <div className="space-y-6 my-auto">
                 
                 {/* Product Name Title Header */}
                 <div className="space-y-3">
@@ -150,7 +151,7 @@ export default function ProductDetailModal({
                     Catégorie : {product.category}
                   </span>
                   
-                  <h2 className="font-display text-2xl sm:text-4xl font-black tracking-wider text-white">
+                  <h2 className="font-display text-2xl sm:text-3.5xl font-black tracking-wider text-white">
                     {product.name}
                   </h2>
                   
@@ -172,35 +173,149 @@ export default function ProductDetailModal({
                   </div>
                 </div>
 
-                {/* Price block */}
-                <div className="flex items-baseline gap-3 p-5 bg-zinc-900/30 border border-zinc-900 rounded-2xl">
-                  <span className="text-3xl sm:text-4xl font-black tracking-wide text-white">
-                    {product.pricePrefix || ''}{product.price}€
-                  </span>
-                  {product.oldPrice && (
-                    <>
-                      <span className="text-lg text-zinc-500 line-through font-light">
-                        {product.oldPrice}€
+                {/* Main Product Description */}
+                <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed border-t border-zinc-900/60 pt-4">
+                  {product.description}
+                </p>
+
+
+
+                {/* Size Selector */}
+                {product.sizes && product.sizes.length > 0 && (
+                  <div className="space-y-2.5">
+                    <span className="text-[10px] font-mono text-zinc-400 font-bold uppercase tracking-wider block">Sélectionner la Taille :</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {product.sizes.map(sz => (
+                        <button
+                          key={sz}
+                          onClick={() => setSelectedSize(sz)}
+                          className={`py-1.5 px-3 rounded-lg border text-xs font-mono font-bold transition-all text-center select-none cursor-pointer ${
+                            selectedSize === sz
+                              ? 'bg-[#eebe55] border-transparent text-black font-extrabold'
+                              : 'bg-zinc-950 border-zinc-850 text-zinc-300 hover:text-white hover:border-zinc-700'
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Technical Specifications Features Grid */}
+                {product.features && product.features.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    <span className="text-[10px] font-mono text-zinc-400 font-bold uppercase tracking-wider block">Spécifications & Atouts :</span>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-zinc-400 font-medium">
+                      {product.features.map((feat, idx) => (
+                        <li key={idx} className="flex items-center gap-2 bg-zinc-900/40 border border-zinc-900 p-2 rounded-xl">
+                          <span className="text-yellow-500 font-bold shrink-0">✓</span>
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Bulk Pricing Grid */}
+                {product.bulkPricing && product.bulkPricing.length > 0 && (
+                  <div className="space-y-3 bg-zinc-900/20 p-4 border border-zinc-900 rounded-2xl">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono text-yellow-500 font-black uppercase tracking-wider flex items-center gap-1.5">
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-yellow-500"></span>
+                        </span>
+                        Tarifs De Gros Dégressifs :
                       </span>
-                      <span className="text-xs bg-red-600/10 border border-red-600/30 text-red-500 font-bold px-2 py-1 rounded-md">
-                        Économisez {product.oldPrice - product.price}€ (-{calculateDiscount()}%)
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+                      {product.bulkPricing.map((tier) => {
+                        const basePrice = product.bulkPricing ? product.bulkPricing[0].unitPrice : product.price;
+                        const discountPercent = basePrice > tier.unitPrice ? Math.round((1 - tier.unitPrice / basePrice) * 100) : 0;
+                        const isMatched = selectedQty >= tier.quantity && (!product.bulkPricing?.some(other => other.quantity > tier.quantity && selectedQty >= other.quantity));
+                        return (
+                          <button
+                            key={tier.quantity}
+                            onClick={() => setSelectedQty(tier.quantity)}
+                            type="button"
+                            className={`p-2 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
+                              isMatched 
+                                ? 'bg-yellow-500 border-transparent text-black shadow-md shadow-yellow-500/10'
+                                : 'bg-zinc-950 border-zinc-850 text-zinc-300 hover:border-zinc-700'
+                            }`}
+                          >
+                            <span className="font-mono text-[9px] uppercase tracking-wider block opacity-70">
+                              {tier.quantity === 1 ? '1 pièce' : `${tier.quantity} pièces+`}
+                            </span>
+                            <span className="text-base font-black tracking-tight block mt-0.5">
+                              {tier.unitPrice}€/u
+                            </span>
+                            {discountPercent > 0 && (
+                              <span className={`text-[8px] font-mono leading-none block font-black mt-0.5 ${isMatched ? 'text-black opacity-80' : 'text-[#eebe55]'}`}>
+                                -{discountPercent}%
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Pricing & Quantity selection calculator block */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 bg-zinc-950 border border-zinc-900 rounded-2xl">
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-mono text-zinc-500 font-bold uppercase tracking-wider block">Ajuster la Quantité :</span>
+                    <div className="flex items-center bg-black border border-zinc-850 rounded-xl w-fit">
+                      <button
+                        onClick={() => setSelectedQty(prev => Math.max(1, prev - 1))}
+                        className="p-1 px-3.5 text-zinc-400 hover:text-white transition-all hover:bg-zinc-900 rounded-l-xl font-bold cursor-pointer"
+                      >
+                        -
+                      </button>
+                      <span className="text-sm font-mono font-bold text-white px-2 w-10 text-center select-none pt-0.5">
+                        {selectedQty}
                       </span>
-                    </>
-                  )}
+                      <button
+                        onClick={() => setSelectedQty(prev => prev + 1)}
+                        className="p-1 px-3.5 text-zinc-400 hover:text-white transition-all hover:bg-zinc-900 rounded-r-xl font-bold cursor-pointer"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Calculations breakdown dynamically displayed */}
+                  <div className="text-left sm:text-right space-y-0.5">
+                    <span className="text-[10px] uppercase font-mono tracking-wider font-semibold text-zinc-500 block">Total Estimé :</span>
+                    <div className="flex items-baseline sm:justify-end gap-1.5">
+                      <span className="text-2xl sm:text-3xl font-black tracking-wide text-[#eebe55]">
+                        {(getProductUnitPrice(product, selectedQty) * selectedQty).toFixed(2)}€
+                      </span>
+                    </div>
+                    {product.bulkPricing && (
+                      <div className="text-[10px] text-zinc-400 font-mono">
+                        Prix Appliqué : <span className="text-white font-bold">{getProductUnitPrice(product, selectedQty)}€ la paire</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Main Action Buy Button directly inside Details Panel */}
                 <div className="space-y-4 pt-4 border-t border-zinc-900/60">
                   <button
                     id="modal-add-to-cart-btn"
-                    onClick={() => onAddToCart(product, product.sizes[0] || 'Standard', product.colors[0]?.name || 'Onyx')}
-                    className="w-full bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-black font-black text-sm uppercase tracking-[0.2em] py-4.5 rounded-2xl shadow-lg shadow-yellow-500/10 hover:shadow-yellow-500/25 transition-all duration-300 flex items-center justify-center gap-2 transform active:scale-98 cursor-pointer"
+                    onClick={() => {
+                      onAddToCart(product, selectedSize || product.sizes[0] || 'Taille Unique', selectedColor || product.colors[0]?.name || 'Couleur Signature', selectedQty);
+                    }}
+                    className="w-full bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-black font-black text-xs sm:text-sm uppercase tracking-[0.2em] py-4 rounded-2xl shadow-lg shadow-yellow-500/10 hover:shadow-yellow-500/25 transition-all duration-300 flex items-center justify-center gap-2 transform active:scale-98 cursor-pointer"
                   >
                     <ShoppingBag size={18} />
-                    <span>Acheter • {product.pricePrefix || ''}{(product.price).toFixed(2)}€</span>
+                    <span>Ajouter au panier • {(getProductUnitPrice(product, selectedQty) * selectedQty).toFixed(2)}€</span>
                   </button>
 
-                  <div className="flex gap-4 text-xs text-zinc-500 justify-center">
+                  <div className="flex gap-4 text-[11px] text-zinc-500 justify-center">
                     <span className="flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
                       En stock d'exception

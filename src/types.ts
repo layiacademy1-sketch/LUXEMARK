@@ -19,6 +19,16 @@ export interface Product {
   features: string[];
   isNew?: boolean;
   isPopular?: boolean;
+  bulkPricing?: { quantity: number; unitPrice: number }[];
+}
+
+export function getProductUnitPrice(product: Product, quantity: number): number {
+  if (!product.bulkPricing || product.bulkPricing.length === 0) {
+    return product.price;
+  }
+  const sortedTiers = [...product.bulkPricing].sort((a, b) => b.quantity - a.quantity);
+  const matched = sortedTiers.find((t) => quantity >= t.quantity);
+  return matched ? matched.unitPrice : product.price;
 }
 
 export interface Review {
