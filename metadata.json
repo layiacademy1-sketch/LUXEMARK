@@ -1,0 +1,6 @@
+{
+  "name": "LUXEMARK",
+  "description": "Boutique d'e-commerce professionnelle haut de gamme combinant luxe et esthétique streetwear, avec fond noir et détails dorés.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

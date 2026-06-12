@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cinzel", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-gold-50: #fefcf0;
+  --color-gold-100: #fdf6df;
+  --color-gold-200: #faebba;
+  --color-gold-300: #f5da8b;
+  --color-gold-400: #eebe55;
+  --color-gold-500: #e59f23;
+  --color-gold-600: #ca8011;
+  --color-gold-700: #a85f10;
+  --color-gold-800: #8a4a12;
+  --color-gold-900: #713e11;
+  --color-gold-950: #421f06;
+}
+
+/* Premium smooth scrollbars and custom layout behaviors */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ca8011;
+}
+
+body {
+  background-color: #000000;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Luxury gold glow animations */
+@keyframes luxury-pulse {
+  0%, 100% {
+    opacity: 0.3;
+    text-shadow: 0 0 8px rgba(234, 179, 8, 0.4);
+  }
+  50% {
+    opacity: 0.8;
+    text-shadow: 0 0 16px rgba(234, 179, 8, 0.8);
+  }
+}
+
+.animate-luxury-glow {
+  animation: luxury-pulse 3s infinite ease-in-out;
+}
